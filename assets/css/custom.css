@@ -1,0 +1,4 @@
+/* custom.css: your own changes to the Vex theme (vex.css). It loads after the theme, so anything here wins.
+   Easiest way to fill it: open the page, click the palette button on the left edge, pick colours,
+   fonts and corners, then "Download custom.css" and replace this file. Example:
+   :root { --bs-primary-base: #0f766e; } */

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- Generated from vex-admin/src by build.mjs: edit the source, not this file -->
+<html lang="en" data-gb-direction="v">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit client · Vex Admin</title>
+  <meta name="description" content="Change a client’s contact, service, owner and billing, or put the account on hold.">
+  <meta name="robots" content="noindex">
+  <meta property="og:site_name" content="Vex Admin">
+  <meta name="theme-color" content="#2b2e29">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/gb-base.css">
+  <link rel="stylesheet" href="assets/css/vex.css">
+  <link rel="stylesheet" href="assets/css/gb-admin.css">
+  <link rel="stylesheet" href="assets/css/vex-admin.css">
+  <!-- Apply the saved colour mode and preset before first paint (no flash); no saved choice = Auto, which follows the device -->
+  <script>try { const d = document.documentElement, m = localStorage.getItem('gb-mode'), p = localStorage.getItem('gb-preset'); if (m) d.dataset.bsTheme = m; if (p && p !== 'custom') d.dataset.gbPreset = p; } catch {}</script>
+</head>
+<body>
+  <a class="visually-hidden-focusable gb-skip" href="#main">Skip to content</a>
+  <div class="gb-admin">
+    <nav class="gb-aside" aria-label="Admin">
+      <a class="gb-brand gb-aside-brand" href="index.html" aria-label="Vex Admin overview"><svg viewBox="0 0 40 40" width="28" height="28" stroke="none" aria-hidden="true"><path class="gb-brand-mark" d="M4 8h9l7 15 7-15h9L22.5 36h-5z"/><path class="gb-brand-mark2" d="M20 5l4 5-4 5-4-5z"/></svg>VEX <span>Admin</span></a>
+      <ul class="gb-aside-nav" data-gb-close>
+        <li><a class="nav-link" href="index.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overview</a></li><li><a class="nav-link" href="clients.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Clients</a></li><li><a class="nav-link" href="projects.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Projects</a></li><li><a class="nav-link" href="enquiries.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>Enquiries<span class="gb-aside-count">3<span class="visually-hidden"> open</span></span></a></li><li><a class="nav-link" href="settings.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>Settings</a></li>
+      </ul>
+      <div class="gb-aside-foot d-flex flex-column gap-4">
+        <a class="btn gb-btn-light" href="https://gb-themes.github.io/vex/index.html">View the site</a>
+        <div class="gb-person px-2"><img class="gb-avatar" src="assets/images/members/member-01.svg" alt="" width="32" height="32"><span>Nora Lindqvist<small>Operations lead</small></span></div>
+      </div>
+    </nav>
+    <div>
+      <header class="gb-topbar">
+        <button class="btn-icon gb-btn-light lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#sideDrawer" aria-controls="sideDrawer" aria-label="Open menu"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <form class="gb-topbar-search" role="search" action="clients.html"><label class="visually-hidden" for="topSearch">Search clients, projects, enquiries</label><input class="form-control" type="search" id="topSearch" name="q" placeholder="Search clients, projects, enquiries"><button class="btn-icon gb-btn-light" type="submit" aria-label="Search"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form>
+        <div class="gb-modes-row" role="group" aria-label="Colour mode">
+          <button type="button" data-gb-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg><span class="visually-hidden">Light</span></button>
+          <button type="button" data-gb-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5 6 6 0 1 0 13.5 10z"/></svg><span class="visually-hidden">Dark</span></button>
+          <button type="button" data-gb-mode="auto" aria-pressed="false" title="Auto: follow the device"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" class="fill"/></svg><span class="visually-hidden">Auto</span></button>
+        </div>
+        <button class="btn gb-btn-light" type="button" data-bs-toggle="menu" aria-expanded="false">Nora</button>
+        <div class="menu">
+          <a class="menu-item" href="settings.html">Settings</a>
+          <hr class="menu-divider">
+          <a class="menu-item" href="https://gb-themes.github.io/vex/login.html">Log out</a>
+        </div>
+      </header>
+      <main class="gb-admin-main" id="main">
+        <div class="gb-pagehead">
+          <div><nav aria-label="Breadcrumb"><ol class="breadcrumb gb-crumbs"><li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Overview</a></li><li class="breadcrumb-divider" aria-hidden="true"></li><li class="breadcrumb-item"><a class="breadcrumb-link" href="clients.html">Clients</a></li><li class="breadcrumb-divider" aria-hidden="true"></li><li class="breadcrumb-item"><span class="breadcrumb-link" aria-current="page">Nordlys Energy</span></li></ol></nav><h1>Nordlys Energy</h1></div>
+          <div><span class="badge badge-subtle theme-success">Active</span></div>
+        </div>
+        <form data-bs-validate novalidate action="client.html">
+          <div class="row g-6">
+            <div class="col-12 xl:col-8 d-flex flex-column gap-6">
+              <section class="gb-panel gb-title5"><h2 class="gb-block-title">Contact details</h2>
+                <div class="row g-4">
+                  <div class="col-12 md:col-6"><div class="form-field"><label for="eName" class="form-label">Company</label><input type="text" class="form-control" id="eName" value="Nordlys Energy" autocomplete="off" required aria-describedby="eNameErr"><div class="invalid-feedback" id="eNameErr">Enter a name.</div></div></div>
+                  <div class="col-12 md:col-6"><div class="form-field"><label for="eMail" class="form-label">Email</label><input type="email" class="form-control" id="eMail" value="ingrid.berg@example.org" autocomplete="off" required aria-describedby="eMailErr"><div class="invalid-feedback" id="eMailErr">Enter an email address, like name@example.org.</div></div></div>
+                  <div class="col-12 md:col-6"><div class="form-field"><label for="e0" class="form-label">Contact person</label><input type="text" class="form-control" id="e0" value="Ingrid Berg" autocomplete="off"></div></div><div class="col-12 md:col-6"><div class="form-field"><label for="e1" class="form-label">Owner</label><select class="form-control" id="e1"><option>Nora L.</option><option selected>Tariq M.</option><option>Elena P.</option></select></div></div>
+                  <div class="col-12"><div class="form-field"><label for="eNote" class="form-label">Notes</label><textarea class="form-control" id="eNote" rows="3">Prefers calls on Tuesday mornings. Board review every quarter.</textarea></div></div>
+                </div>
+              </section>
+              <section class="gb-panel gb-title5"><h2 class="gb-block-title">Services and billing</h2>
+                <fieldset class="mb-4"><legend class="form-label">Services</legend><div class="form-field"><input type="checkbox" id="g0" class="check" checked><label for="g0">Strategy</label></div><div class="form-field"><input type="checkbox" id="g1" class="check"><label for="g1">Web platforms</label></div><div class="form-field"><input type="checkbox" id="g2" class="check"><label for="g2">Brand</label></div><div class="form-field"><input type="checkbox" id="g3" class="check" checked><label for="g3">Support</label></div></fieldset>
+                <div class="form-field"><div class="switch"><input type="checkbox" id="s0" role="switch" switch checked></div><div class="form-field-content"><label for="s0">Monthly retainer</label></div></div><div class="form-field"><div class="switch"><input type="checkbox" id="s1" role="switch" switch checked></div><div class="form-field-content"><label for="s1">Send invoices by email</label></div></div>
+              </section>
+            </div>
+            <div class="col-12 xl:col-4 d-flex flex-column gap-6">
+              <section class="gb-panel gb-box1 text-center" aria-label="Summary"><img class="gb-avatar gb-avatar-lg" src="assets/images/members/member-03.svg" alt="Nordlys Energy" width="80" height="80"><p class="mt-3 mb-0">Client since September 2026</p><p class="gb-small mb-0">Last contact today, 10:15</p></section>
+              <section class="gb-panel gb-title5"><h2 class="gb-block-title">Recent activity</h2><ul class="gb-rows"><li><span>Workshop 2 held<small class="d-block gb-small">Today</small></span></li><li><span>Proposal for phase 2 sent<small class="d-block gb-small">Yesterday</small></span></li><li><span>Invoice 2026-118 paid<small class="d-block gb-small">11 Dec</small></span></li></ul></section>
+              <section class="gb-panel gb-title5"><h2 class="gb-block-title">Hold or close</h2><p class="gb-small">On hold stops billing and reminders. A closed client is archived. Both can be undone.</p><div class="gb-toolbar"><button class="btn-outline theme-secondary" type="button">Put on hold</button><button class="btn-outline theme-danger" type="button">Close</button></div></section>
+            </div>
+          </div>
+          <div class="gb-savebar"><span class="gb-small me-auto d-none md:d-inline">Last saved 14 Dec by Nora Lindqvist</span><a class="btn gb-btn-light" href="clients.html">Cancel</a><button class="btn gb-btn-accent" type="submit">Save changes</button></div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <dialog class="drawer drawer-start gb-aside-drawer" id="sideDrawer" aria-label="Menu">
+    <div class="drawer-body p-0">
+      <nav class="gb-aside" aria-label="Menu">
+      <a class="gb-brand gb-aside-brand" href="index.html" aria-label="Vex Admin overview"><svg viewBox="0 0 40 40" width="28" height="28" stroke="none" aria-hidden="true"><path class="gb-brand-mark" d="M4 8h9l7 15 7-15h9L22.5 36h-5z"/><path class="gb-brand-mark2" d="M20 5l4 5-4 5-4-5z"/></svg>VEX <span>Admin</span></a>
+      <ul class="gb-aside-nav" data-gb-close>
+        <li><a class="nav-link" href="index.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overview</a></li><li><a class="nav-link" href="clients.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Clients</a></li><li><a class="nav-link" href="projects.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Projects</a></li><li><a class="nav-link" href="enquiries.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>Enquiries<span class="gb-aside-count">3<span class="visually-hidden"> open</span></span></a></li><li><a class="nav-link" href="settings.html"><svg class="gb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>Settings</a></li>
+      </ul>
+      <div class="gb-aside-foot d-flex flex-column gap-4">
+        <a class="btn gb-btn-light" href="https://gb-themes.github.io/vex/index.html">View the site</a>
+        <div class="gb-person px-2"><img class="gb-avatar" src="assets/images/members/member-01.svg" alt="" width="32" height="32"><span>Nora Lindqvist<small>Operations lead</small></span></div>
+      </div>
+    </nav>
+    </div>
+  </dialog>
+
+  <script type="module" src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/gb-ui.js" defer></script>
+  <script src="assets/js/gb-mode.js" defer></script>
+  <script src="assets/js/gb-validate.js" defer></script>
+</body>
+</html>

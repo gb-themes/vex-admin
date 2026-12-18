@@ -1,0 +1,18 @@
+<!-- title: Settings -->
+<!-- description: Company name, enquiry handling and the emails clients receive. -->
+<!-- robots: noindex -->
+        <div class="gb-pagehead">
+          <div><nav aria-label="Breadcrumb"><ol class="breadcrumb gb-crumbs"><li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Overview</a></li><li class="breadcrumb-divider" aria-hidden="true"></li><li class="breadcrumb-item"><span class="breadcrumb-link" aria-current="page">Settings</span></li></ol></nav><h1>Company settings</h1></div>
+        </div>
+        <form class="gb-admin-narrow" data-bs-validate novalidate action="settings.html">
+          <div class="d-flex flex-column gap-6">
+            <section class="gb-panel gb-title5"><h2 class="gb-block-title">The company</h2>
+              <div class="form-field"><label for="cName" class="form-label">Name</label><input type="text" class="form-control" id="cName" value="Vex" required aria-describedby="cNameErr"><div class="invalid-feedback" id="cNameErr">Enter a name.</div></div>
+              <div class="form-field"><label for="cLine" class="form-label">One-line description</label><input type="text" class="form-control" id="cLine" value="Strategy, platforms and brands for mid-sized companies."></div>
+              <div class="row g-4"><div class="col-12 md:col-6"><div class="form-field"><label for="cLang" class="form-label">Language</label><select class="form-control" id="cLang"><option selected>English</option><option>Deutsch</option><option>Français</option></select></div></div><div class="col-12 md:col-6"><div class="form-field"><label for="cZone" class="form-label">Time zone</label><select class="form-control" id="cZone"><option selected>Europe/Berlin</option><option>Europe/London</option><option>Europe/Lisbon</option></select></div></div></div>
+              <div class="form-field"><label for="mFrom" class="form-label">Sender address for emails</label><input type="email" class="form-control" id="mFrom" value="hello@example.org" required aria-describedby="mFromErr"><div class="invalid-feedback" id="mFromErr">Enter an email address, like name@example.org.</div></div>
+            </section>
+            <section class="gb-panel gb-title5"><h2 class="gb-block-title">Enquiries</h2><div class="form-field"><div class="switch"><input type="checkbox" id="z00" role="switch" switch checked></div><div class="form-field-content"><label for="z00">Send an automatic receipt</label><small class="form-text">The sender hears at once that the message arrived.</small></div></div><div class="form-field"><div class="switch"><input type="checkbox" id="z01" role="switch" switch></div><div class="form-field-content"><label for="z01">Assign new enquiries in turn</label></div></div><div class="form-field"><div class="switch"><input type="checkbox" id="z02" role="switch" switch checked></div><div class="form-field-content"><label for="z02">Remind the owner after two days</label></div></div></section><section class="gb-panel gb-title5"><h2 class="gb-block-title">Emails to clients</h2><div class="form-field"><div class="switch"><input type="checkbox" id="z10" role="switch" switch checked></div><div class="form-field-content"><label for="z10">Monthly project summary</label></div></div><div class="form-field"><div class="switch"><input type="checkbox" id="z11" role="switch" switch checked></div><div class="form-field-content"><label for="z11">Reminder a week before an invoice is due</label></div></div></section>
+          </div>
+          <div class="gb-savebar"><a class="btn gb-btn-light" href="index.html">Cancel</a><button class="btn gb-btn-accent" type="submit">Save settings</button></div>
+        </form>

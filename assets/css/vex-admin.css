@@ -1,0 +1,30 @@
+/* vex-admin.css: Vex Admin, the back office in the Vex look. Load order: Bootstrap, ../assets/css/gb-base.css,
+   ../vex/assets/css/vex.css (colours, blocks, buttons), ../assets/css/gb-admin.css (the shared shell), then this file.
+   It follows Vex's colour presets, because it only reuses Vex's own properties. */
+[data-gb-direction="v"] {
+  --gb-aside-bg: light-dark(#f4f5f0, #242722);
+  --gb-aside-line: light-dark(#cdd2c5, #121411);
+  --gb-aside-hover-bg: transparent;
+  --gb-aside-hover-fg: var(--bs-heading-color);
+  --gb-aside-on-bg: transparent;
+  --gb-aside-on-fg: var(--bs-primary-fg);
+  --gb-aside-count-bg: var(--gb-acc-bot);
+  --gb-aside-count-fg: var(--gb-acc-fg);
+  --gb-topbar-bg: var(--gb-dark);
+  --gb-topbar-line: #1b1d1a;
+  --gb-chart-bar: light-dark(var(--gb-pill), #7d8a76);
+  --gb-chart-now: var(--gb-acc-bot);
+}
+
+@layer components {
+  /* Dark strip over a light side menu: condensed uppercase items on dashed rules, the current one marked by a pointer */
+  .gb-topbar { color-scheme: dark; color: #d6dad1; }
+  .gb-aside-nav { gap: 0; }
+  .gb-aside-nav .nav-link { position: relative; padding: .6875rem .625rem; border-radius: 0; border-block-end: 1px dashed light-dark(#a7ae9c, #4a5044); font: 500 1.0625rem/1.2 var(--gb-cond); letter-spacing: .08em; text-transform: uppercase; }
+  .gb-aside-nav .nav-link[aria-current="page"] { font-weight: 700; }
+  .gb-aside-nav .nav-link[aria-current="page"]::after { content: ""; position: absolute; inset: 50% -.75rem auto auto; translate: 0 -50%; border: .5rem solid transparent; border-inline-end-color: var(--gb-pill); }
+  .gb-aside-count { font-family: var(--bs-body-font-family); letter-spacing: 0; }
+  .gb-stat { border-inline-start: 4px solid var(--gb-pill); }
+  .gb-stat.gb-box4 { border-inline-start-color: var(--gb-acc-bot); }
+  .gb-stat-value { font: 700 clamp(2rem, 8vw, 2.5rem)/1.1 var(--gb-cond); }
+}

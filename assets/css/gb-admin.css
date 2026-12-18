@@ -1,0 +1,106 @@
+/* gb-admin.css: the shell every admin theme shares: side menu, top bar, page head, figures, small charts and
+   people rows. Load order: Bootstrap, gb-base.css, the site theme (ion.css), this file, then the admin theme
+   (ion-admin.css), which only sets the --gb-aside-*, --gb-topbar-* and --gb-chart-* properties and its own details. */
+@layer components {
+  /* A back office is clicked through all day: no load veil, and nothing waits for it */
+  html:has(.gb-admin)::before, html:has(.gb-admin)::after { content: none; }
+  :root:has(.gb-admin) { --gb-enter: 0s; }
+  .gb-admin { display: grid; grid-template-columns: var(--gb-aside-size, 15rem) minmax(0, 1fr); min-block-size: 100dvh; }
+  .gb-aside { display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem .75rem; overflow-y: auto; color: var(--gb-aside-fg, var(--bs-fg-2));
+    background: var(--gb-aside-bg, var(--bs-bg-2)); }
+  .gb-admin > .gb-aside { position: sticky; inset-block-start: 0; block-size: 100dvh; border-inline-end: 1px solid var(--gb-aside-line, var(--bs-border-color)); }
+  .gb-aside-drawer { inline-size: min(17rem, 85vw); }
+  .gb-aside-drawer .gb-aside { block-size: 100%; }
+  .gb-aside-brand { display: flex; align-items: center; gap: .5rem; padding: .25rem .5rem; color: var(--gb-aside-head, var(--bs-heading-color)); font-weight: 700; text-decoration: none; }
+  .gb-aside-brand span { padding: .0625rem .4375rem; border-radius: var(--bs-radius-2); background: var(--gb-aside-count-bg, var(--bs-primary-bg)); color: var(--gb-aside-count-fg, var(--bs-primary-contrast)); font-size: .6875rem; }
+  .gb-aside-label { margin: 0; padding-inline: .625rem; color: var(--gb-aside-fg, var(--bs-fg-2)); font-size: .75rem; font-weight: 700; }
+  .gb-aside-nav { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .gb-aside-nav .nav-link { display: flex; align-items: center; gap: .625rem; padding: .5rem .625rem; border-radius: var(--bs-radius-3); color: var(--gb-aside-link, inherit); }
+  .gb-aside-nav .nav-link:hover { color: var(--gb-aside-hover-fg, var(--bs-fg-body)); background: var(--gb-aside-hover-bg, var(--bs-bg-3)); }
+  .gb-aside-nav .nav-link[aria-current="page"] { color: var(--gb-aside-on-fg, var(--bs-primary-contrast)); background: var(--gb-aside-on-bg, var(--bs-primary-bg)); }
+  .gb-aside-count { margin-inline-start: auto; min-inline-size: 1.375rem; padding: .0625rem .375rem; border-radius: 999px; background: var(--gb-aside-count-bg, var(--bs-danger-bg));
+    color: var(--gb-aside-count-fg, var(--bs-danger-contrast)); font-size: .6875rem; font-weight: 700; line-height: 1.25rem; text-align: center; text-shadow: none; }
+  .gb-aside-foot { margin-block-start: auto; }
+  .gb-ico { flex: none; inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentcolor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .gb-topbar { position: sticky; inset-block-start: 0; z-index: 1020; display: flex; align-items: center; gap: .75rem; min-block-size: 3.5rem; padding: .5rem var(--gb-admin-pad, 1.5rem);
+    background: var(--gb-topbar-bg, var(--bs-bg-body)); border-block-end: 1px solid var(--gb-topbar-line, var(--bs-border-color)); }
+  .gb-topbar .gb-crumbs { margin: 0; }
+  .gb-topbar-search { display: flex; flex: 1; gap: .375rem; max-inline-size: 24rem; margin-inline-start: auto; }
+  .gb-topbar-search .form-control { min-inline-size: 0; min-block-size: 2.25rem; }
+  /* Light, dark or automatic: the same buttons as gb-modes, in a row inside the top bar */
+  .gb-modes-row { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--bs-border-color); border-radius: var(--bs-radius-3); background: var(--gb-card-bg, var(--bs-bg-1)); }
+  .gb-modes-row button { all: unset; display: grid; place-items: center; inline-size: 1.875rem; block-size: 1.875rem; border-radius: var(--bs-radius-2); cursor: pointer; }
+  .gb-modes-row svg { inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentcolor; stroke-width: 1.5; stroke-linecap: round; }
+  .gb-modes-row :is(.fill, [data-gb-mode="dark"] svg path) { fill: currentcolor; }
+  .gb-modes-row button[aria-pressed="true"] { background: var(--bs-primary-bg); color: var(--bs-primary-contrast); }
+  .gb-modes-row button:focus-visible { outline: 2px solid var(--bs-primary-focus-ring); outline-offset: 1px; }
+  /* Top-menu layout: the theme's own header carries the menu; the side menu only lives in the phone drawer */
+  .gb-admin-top { display: block; }
+  .gb-admin-top :is(.gb-admin-bar, .gb-admin-main) { max-inline-size: var(--gb-admin-max, 75rem); margin-inline: auto; }
+  .gb-admin-bar.gb-utility { justify-content: space-between; min-block-size: 2.75rem; }
+  .gb-admin-bar { display: flex; align-items: center; gap: 1rem; padding-inline: var(--gb-admin-pad, 1.5rem); }
+  .gb-admin-tools { display: flex; align-items: center; gap: .75rem; margin-inline-start: auto; }
+  .gb-admin-tools .gb-topbar-search { inline-size: 16rem; margin: 0; }
+  .gb-admin-main { inline-size: 100%; max-inline-size: 82rem; padding: 1.5rem var(--gb-admin-pad, 1.5rem) 3rem; }
+  .gb-admin-narrow { max-inline-size: 46rem; }
+  .gb-admin .form-field + :is(.form-field, .row) { margin-block-start: .875rem; }
+  .gb-pagehead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1rem; margin-block-end: 1.25rem; }
+  .gb-pagehead :is(h1, p) { margin: 0; }
+  .gb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .gb-toolbar .form-control { inline-size: auto; min-block-size: 2.25rem; }
+  /* Figures: one number, what it counts, and how it moved */
+  .gb-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+  @media (width >= 1200px) { .gb-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .gb-stat dt { color: var(--bs-fg-2); font-size: .8125rem; font-weight: 400; }
+  .gb-stat dd { margin: 0; }
+  .gb-stat-value { display: block; color: var(--bs-heading-color); font-size: 1.875rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .gb-trend { font-size: .8125rem; color: var(--bs-fg-2); }
+  /* The status colours, pushed a step away from the block's fill: as small text on a card they fall just under AA in dark mode */
+  .gb-trend b { color: color-mix(in oklab, var(--bs-success-fg), light-dark(#000, #fff) 22%); }
+  .gb-trend-down b, .gb-admin .btn-outline.theme-danger:not(:hover, :active) { color: color-mix(in oklab, var(--bs-danger-fg), light-dark(#000, #fff) 22%); }
+
+  /* Keyboard use. A sticky top bar or save bar must not cover the control that takes focus */
+  html:has(.gb-topbar) { scroll-padding-block-start: 5.5rem; }
+  html:has(.gb-savebar) { scroll-padding-block-end: 5.5rem; }
+  /* Focus rings at 3:1 or more against what they sit on: Bootstrap's grey and red rings are pale, a ticked box needs a gap
+     to its ring of the same colour, and the side menu's ring follows its own link colour, whatever the page's mode */
+  .gb-admin .btn-outline:is(.theme-secondary, .theme-danger):focus-visible { outline-color: var(--bs-theme-fg); }
+  .gb-admin .check:focus-visible { outline-offset: 2px; }
+  .gb-aside :focus-visible { outline-color: var(--gb-aside-link, currentColor); }
+  /* A switched-off switch keeps a track that shows (3:1 against the block and against its knob): Bootstrap's is near the block's fill */
+  .gb-admin .switch:not(:has(input:checked, input:disabled)) { --bs-switch-bg: light-dark(#868c95, #7a828c); --bs-switch-border-color: var(--bs-switch-bg); }
+  /* In dark mode the filled state of a switch, tick box or radio button is lifted towards white, to 3:1 against the block; its light mark stays 3:1 against it */
+  .gb-admin .switch:has(input:checked) { --gb-on: var(--bs-theme-bg, var(--bs-switch-checked-bg)); }
+  .gb-admin .check:is(:checked, :indeterminate) { --gb-on: var(--bs-theme-bg, var(--bs-check-checked-bg)); }
+  .gb-admin .radio:checked { --gb-on: var(--bs-theme-bg, var(--bs-radio-checked-bg)); }
+  .gb-admin :is(.switch:has(input:checked), .check:is(:checked, :indeterminate), .radio:checked) { background-color: color-mix(in oklab, var(--gb-on), light-dark(var(--gb-on), #fff) 20%); border-color: transparent; }
+  .gb-stat.gb-box4 .gb-trend b { color: var(--gb-on-dark-link, inherit); }
+  /* Small bar chart: an inline SVG with one rect per value; the theme sets the colours */
+  .gb-chart { display: block; inline-size: 100%; block-size: auto; }
+  .gb-chart rect { fill: var(--gb-chart-bar, var(--bs-primary-bg)); }
+  .gb-chart .gb-chart-now { fill: var(--gb-chart-now, var(--bs-warning-bg)); }
+  .gb-chart line { stroke: var(--bs-border-color); }
+  .gb-chart text { fill: var(--bs-fg-2); font-size: 11px; }
+  /* A person in a row: picture, name, a second line */
+  .gb-person { display: flex; align-items: center; gap: .625rem; min-inline-size: 0; }
+  .gb-person small { display: block; color: var(--bs-fg-2); }
+  .gb-avatar { flex: none; inline-size: 2rem; block-size: 2rem; border-radius: 50%; object-fit: cover; }
+  .gb-avatar-lg { inline-size: 5rem; block-size: 5rem; }
+  /* Tables sit on the block they are in, and numbers line up */
+  .gb-admin .table { --bs-table-bg: transparent; font-variant-numeric: tabular-nums; }
+  .gb-admin .table :is(th, td) { vertical-align: middle; }
+  .gb-rows { margin: 0; padding: 0; list-style: none; }
+  .gb-rows > li { display: flex; align-items: center; gap: .75rem; padding-block: .625rem; }
+  .gb-rows > li + li { border-block-start: 1px solid var(--gb-row-line, var(--bs-border-color)); }
+  .gb-rows > li > :is(a, button):last-child { margin-inline-start: auto; flex: none; }
+  .gb-savebar { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-block-start: 1.25rem; padding: .75rem 1rem;
+    border: 1px solid var(--bs-border-color); border-radius: var(--bs-radius-3); background: var(--gb-card-bg, var(--bs-bg-1)); box-shadow: 0 -2px 8px rgb(0 0 0 / 8%); }
+  @media (width < 992px) {
+    .gb-admin { grid-template-columns: minmax(0, 1fr); --gb-admin-pad: 1rem; }
+    .gb-admin > .gb-aside { display: none; }
+  }
+  @media (width < 576px) {
+    .gb-chart-wide text { font-size: 22px; }
+    .gb-topbar .gb-topbar-search .btn-icon { display: none; }
+  }
+}

@@ -1,0 +1,594 @@
+/* gb-base.css: shared by every gb theme. Load it after Bootstrap and before the theme's own CSS.
+   Holds what all themes reuse: heading tokens, link colours, input borders and the signature form
+   behaviour (small red field errors, floating labels). Each theme's look lives in its own folder. */
+
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .text-4xl, .text-5xl {
+  font-family: var(--gb-heading-font, inherit);
+  font-weight: var(--gb-heading-weight, 500);
+  letter-spacing: var(--gb-heading-tracking, normal);
+}
+
+/* Status colours: Bootstrap's bright green and red fail AA as text on their own tints (3.6:1) and under white text
+   (2.8:1 and 4.4:1). These deeper tones pass, rebuilt with Bootstrap's own mix formula. A theme may set its own. */
+:root {
+  --gb-green: oklch(52% 0.12 160deg);
+  --gb-red: oklch(55% 0.18 25deg);
+  --bs-green-025: color-mix(in oklch, var(--bs-white) 94%, var(--gb-green)); --bs-green-050: color-mix(in oklch, var(--bs-white) 90%, var(--gb-green)); --bs-green-100: color-mix(in oklch, var(--bs-white) 80%, var(--gb-green)); --bs-green-200: color-mix(in oklch, var(--bs-white) 60%, var(--gb-green)); --bs-green-300: color-mix(in oklch, var(--bs-white) 40%, var(--gb-green)); --bs-green-400: color-mix(in oklch, var(--bs-white) 20%, var(--gb-green)); --bs-green-500: var(--gb-green); --bs-green-600: color-mix(in oklch, var(--bs-black) 16%, var(--gb-green)); --bs-green-700: color-mix(in oklch, var(--bs-black) 32%, var(--gb-green)); --bs-green-800: color-mix(in oklch, var(--bs-black) 48%, var(--gb-green)); --bs-green-900: color-mix(in oklch, var(--bs-black) 64%, var(--gb-green)); --bs-green-950: color-mix(in oklch, var(--bs-black) 70%, var(--gb-green)); --bs-green-975: color-mix(in oklch, var(--bs-black) 76%, var(--gb-green));
+  --bs-red-025: color-mix(in oklch, var(--bs-white) 94%, var(--gb-red)); --bs-red-050: color-mix(in oklch, var(--bs-white) 90%, var(--gb-red)); --bs-red-100: color-mix(in oklch, var(--bs-white) 80%, var(--gb-red)); --bs-red-200: color-mix(in oklch, var(--bs-white) 60%, var(--gb-red)); --bs-red-300: color-mix(in oklch, var(--bs-white) 40%, var(--gb-red)); --bs-red-400: color-mix(in oklch, var(--bs-white) 20%, var(--gb-red)); --bs-red-500: var(--gb-red); --bs-red-600: color-mix(in oklch, var(--bs-black) 16%, var(--gb-red)); --bs-red-700: color-mix(in oklch, var(--bs-black) 32%, var(--gb-red)); --bs-red-800: color-mix(in oklch, var(--bs-black) 48%, var(--gb-red)); --bs-red-900: color-mix(in oklch, var(--bs-black) 64%, var(--gb-red)); --bs-red-950: color-mix(in oklch, var(--bs-black) 70%, var(--gb-red)); --bs-red-975: color-mix(in oklch, var(--bs-black) 76%, var(--gb-red));
+}
+
+/* Shared by all directions: links use the text-safe primary tone (Bootstrap's light-mode default is the raw brand colour) */
+[data-gb-direction] {
+  --bs-link-color: var(--bs-primary-fg);
+  --bs-link-hover-color: var(--bs-primary-fg-emphasis);
+  /* Bootstrap's light warning text (yellow-700) is 4.37:1 on its subtle background; 800 passes AA */
+  --bs-warning-fg: light-dark(var(--bs-yellow-800), var(--bs-yellow-400));
+}
+
+
+/* Inputs set --bs-control-border-color on themselves, so override it in Bootstrap's forms layer
+   at equal specificity: beats the default, while validation states (more specific) still win. */
+@layer forms {
+  :where([data-gb-direction]) .form-control { --bs-control-border-color: var(--gb-control-border); }
+}
+
+
+@layer components {
+  /* Carousel dots are 12px: a 12px gap gives each the 24px of room a touch target needs */
+  .carousel-indicators { gap: .75rem; }
+  /* Field errors: small red text right under the field (0.75rem); red passes AA on light and dark backgrounds */
+  .invalid-feedback { font-size: .75rem; line-height: 1.35; margin-block-start: .25rem; color: light-dark(#c0261b, #ff8a80); }
+  /* While a field shows its error, its hint would repeat it: hide the hint (plain and floating fields) */
+  :is(.is-invalid, [data-bs-validate] :user-invalid) ~ .form-text,
+  .form-floating:has(:is(.is-invalid, :user-invalid)) ~ .form-text { display: none; }
+  /* Code inputs (.otp) and input groups wrap their field, so the error and hint sit outside the field's siblings: drive them from the wrapper */
+  :is(.otp, .input-group):has(:is(.is-invalid, :user-invalid)) ~ .invalid-feedback { display: block; }
+  .input-group:has(:is(.is-invalid, :user-invalid)) ~ .form-text { display: none; }
+  .otp:has(:is(.is-invalid, :user-invalid)) .otp-slot { --bs-otp-slot-border-color: var(--bs-danger-border); border-color: var(--bs-danger-border); }
+  /* Floating labels are the default for every text-like field, in every look. Bootstrap draws the label at
+     65% of the text colour (about 3.7:1, below AA); fg-2 keeps it readable both resting and raised. */
+  .form-floating > label { color: var(--bs-fg-2); }
+  /* The label is centred in its wrapper: keep the wrapper as tall as its field, never stretched by a taller grid neighbour */
+  .form-floating { align-self: start; }
+  /* A hint or error sits close under its own field, so it reads as part of it */
+  .form-field { gap: .375rem; }
+  /* A floating label fixes a field's height; give message boxes room for a few lines */
+  .form-floating > textarea.form-control { min-block-size: 8.5rem; }
+  /* Checkboxes: a border that stands out (3:1) and a label that lines up with the box */
+  .check { --bs-check-border-color: var(--gb-control-border); cursor: pointer; }
+  .form-field:has(> .check) { column-gap: .625rem; }
+  .form-field > .check + label { padding-block-start: .125rem; line-height: 1.4; cursor: pointer; }
+
+  /* Valid state for wrapped fields (e.g. "Username is free" after an async check) */
+  :is(.form-floating, .input-group):has(.is-valid) ~ .valid-feedback { display: block; }
+  .valid-feedback { font-size: .75rem; margin-block-start: .25rem; color: light-dark(#18692c, #7ddc8f); } /* AA green on light and dark */
+  /* Field loading icon: a spinner at the end of a field while an async check runs */
+  .gb-checking { position: relative; }
+  .gb-checking::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: .875rem; inline-size: 1rem; block-size: 1rem; margin-block-start: -.5rem;
+    border: .125rem solid var(--bs-fg-3); border-inline-end-color: transparent; border-radius: 50%; animation: spinner-border .75s linear infinite; }
+  /* Error summary: sits at the top of a failed form and takes focus */
+  .gb-error-summary { margin-block-end: 1.25rem; }
+  .gb-error-summary:focus-visible { outline: 2px solid var(--bs-danger-focus-ring, currentColor); outline-offset: 2px; }
+  .gb-error-summary a { color: inherit; font-weight: 600; }
+
+  /* Toasts (gbToast): bottom corner, above everything, readable in both modes; errors carry a red edge */
+  .gb-toasts { position: fixed; inset: auto 1rem calc(1rem + var(--gb-consent-h, 0px)) auto; z-index: 1090; display: grid; gap: .5rem; inline-size: min(24rem, calc(100vw - 2rem)); }
+  .gb-toast { display: flex; flex-direction: row; align-items: center; gap: .5rem; max-inline-size: none; inline-size: 100%; background: var(--gb-card-bg, var(--bs-bg-body)); color: var(--bs-fg-body);
+    border: 1px solid var(--bs-border-color); border-inline-start-width: 4px; border-radius: 4px; box-shadow: 0 6px 18px rgb(0 0 0 / 25%); }
+  .gb-toast-success { border-inline-start-color: var(--bs-success-bg); }
+  .gb-toast-error { border-inline-start-color: var(--bs-danger-bg); }
+  .gb-demo { order: 1; border-inline-start-color: var(--bs-fg-3); } /* last in the corner: new toasts appear above it */
+  .gb-toast .toast-body { flex: 1; padding: .75rem .875rem; font-size: .875rem; }
+  .gb-toast-actions { display: flex; align-items: center; gap: .5rem; padding-inline-end: .75rem; }
+
+  /* Inline per-field editing (gb-inline.js): value + pencil, then field + Save/Cancel, then Saved or an error */
+  .gb-inline { padding-block: .75rem; border-block-end: 1px solid var(--bs-border-color); }
+  .gb-inline-view { display: grid; grid-template-columns: 8rem 1fr auto; align-items: start; gap: .25rem 1rem; }
+  .gb-inline-label { color: var(--bs-fg-2); font-size: .8125rem; padding-block-start: .125rem; }
+  .gb-inline-value { white-space: pre-line; overflow-wrap: anywhere; }
+  .gb-inline-edit { all: unset; cursor: pointer; display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 4px; color: var(--bs-fg-2); }
+  .gb-inline-edit:hover { color: var(--bs-fg-body); background: var(--bs-bg-2); }
+  .gb-inline-edit:focus-visible { outline: 2px solid var(--bs-primary-focus-ring); outline-offset: 1px; }
+  .gb-inline-status { grid-column: 2 / -1; font-size: .75rem; min-block-size: 0; }
+  .gb-inline-status:empty { display: none; }
+  .gb-inline-saved { color: light-dark(#18692c, #7ddc8f); font-weight: 600; }
+  .gb-inline-form { margin-block-start: .5rem; }
+  .gb-inline-error { color: light-dark(#c0261b, #ff8a80); font-size: .75rem; margin-block: 0 .5rem; }
+  @media (width <= 575.98px) { .gb-inline-view { grid-template-columns: 1fr auto; } .gb-inline-label { grid-column: 1 / -1; } .gb-inline-status { grid-column: 1 / -1; } }
+
+  /* Theme-neutral components, shared by every look (each theme adds its own colours and chrome) */
+  /* Main menu links (drawer and bar) */
+  .gb-mainnav .nav-link { font-weight: 600; color: var(--bs-fg-body); padding: .5rem .875rem; }
+  .gb-mainnav .nav-link:hover, .gb-mainnav .nav-link[aria-current="page"] { color: var(--bs-primary-fg); }
+  .gb-mainnav .nav-link[aria-current="page"] { box-shadow: inset 0 -2px var(--bs-primary-bg); }
+  .gb-mainnav.flex-column .nav-link { font-size: 1.0625rem; padding-block: .75rem; }
+  .gb-mainnav.flex-column .nav-link[aria-current="page"] { box-shadow: inset 3px 0 var(--bs-primary-bg); }
+  /* Modifiers from the original: flush (no padding), promo (big text), title case */
+  .gb-panel.gb-flush { padding: 0; overflow: hidden; }
+  /* Colour-mode switch: a vertical strip on the right edge, mid-screen, mirroring the palette button on the left */
+  .gb-modes { position: fixed; inset: 50% 0 auto auto; translate: 0 -50%; z-index: 1030; display: flex; flex-direction: column; gap: 2px; padding: 4px;
+    border-radius: var(--bs-radius-5) 0 0 var(--bs-radius-5); background: var(--bs-fg-body); color: var(--bs-bg-body); box-shadow: 0 6px 18px -6px rgb(0 0 0 / 40%); }
+  .gb-modes button { all: unset; cursor: pointer; display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--bs-radius-3); }
+  .gb-modes svg { inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentcolor; stroke-width: 1.5; stroke-linecap: round; }
+  .gb-modes .fill, .gb-modes [data-gb-mode="dark"] svg path { fill: currentcolor; }
+  .gb-modes button:hover { background: color-mix(in oklab, var(--bs-bg-body) 18%, transparent); }
+  .gb-modes button[aria-pressed="true"] { background: var(--bs-primary-bg); color: var(--bs-primary-contrast); }
+  .gb-modes button:focus-visible { outline: 2px solid var(--bs-primary-focus-ring); outline-offset: 1px; }
+  /* Phones: a row in the bottom-right corner, like the palette button's bottom-left, so it never covers text mid-page */
+  @media (width < 768px) { .gb-modes { inset: auto 1rem 1rem auto; translate: none; flex-direction: row; border-radius: var(--bs-radius-pill, 999px); } .gb-modes button { border-radius: 50%; } }
+  .gb-promo > .gb-block-title { font-size: 1.75rem; }
+  .gb-promo p { font-size: 1.125rem; line-height: 1.45; color: var(--gb-blk-fg, var(--bs-fg-2)); }
+  .gb-uppercase > .gb-block-title { text-transform: uppercase; letter-spacing: .02em; }
+  .gb-lowercase > .gb-block-title { text-transform: lowercase; }
+  .gb-block-title { font-size: 1.25rem; margin-block-end: 1rem; }
+  .gb-small { font-size: .8125rem; color: var(--bs-fg-2); }
+  .gb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(3rem, 12vw, 4.25rem), 1fr)); gap: .875rem; }
+  .gb-skip:focus { position: fixed; inset: .5rem auto auto .5rem; z-index: 2000; background: #fff; color: #000; padding: .5rem 1rem; border-radius: 4px; }
+  .gb-linklist { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: .5rem; font-size: .875rem; }
+  .gb-linklist a { text-decoration: none; }
+  .gb-linklist a:hover { text-decoration: underline; }
+  /* Content pages: breadcrumbs, meta line, article, post list, prev/next */
+  .gb-crumbs { font-size: .75rem; margin-block-end: .75rem; --bs-breadcrumb-link-padding-x: 0; --bs-breadcrumb-link-padding-y: 0; --bs-breadcrumb-divider-margin-x: .5rem; }
+  .gb-crumbs .breadcrumb-link { min-block-size: 1.5rem; }
+  .gb-crumbs [aria-current] { color: var(--bs-fg-3); }
+  .gb-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: var(--bs-fg-3); margin-block-end: 1rem; }
+  .gb-meta > * + *::before { content: "·"; display: inline-block; margin-inline-end: 1rem; color: var(--bs-fg-3); }
+  .gb-figure { margin: 0 0 1.25rem; }
+  .gb-figure img { display: block; inline-size: 100%; block-size: auto; border-radius: 3px; border: 1px solid var(--bs-border-color); }
+  .gb-figure figcaption { font-size: .75rem; color: var(--bs-fg-3); margin-block-start: .375rem; }
+  .gb-postlist { list-style: none; padding: 0; margin: 0; }
+  .gb-postlist > li + li { border-block-start: 1px solid var(--bs-border-color); margin-block-start: 1.5rem; padding-block-start: 1.5rem; }
+  .gb-postlist h2 { font-size: 1.25rem; margin-block-end: .375rem; }
+  .gb-postlist h2 a { color: var(--bs-heading-color); text-decoration: none; }
+  .gb-postlist h2 a:hover { color: var(--bs-primary-fg); }
+  .gb-prevnext { display: flex; justify-content: space-between; gap: 1rem; border-block-start: 1px solid var(--bs-border-color); padding-block-start: 1rem; margin-block-start: 1.5rem; font-size: .8125rem; }
+  .gb-prevnext a { text-decoration: none; font-weight: 700; }
+  .gb-quote-block { margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; border-inline-start: 4px solid var(--gb-warm, var(--bs-primary-bg)); font: italic 1.0625rem/1.5 Georgia, serif; color: var(--bs-heading-color); }
+  .gb-quote-block p { margin-block-end: .375rem; }
+  .gb-quote-block footer { font: normal .75rem var(--bs-body-font-family); color: var(--bs-fg-3); }
+  .gb-quote-block footer::before { content: "— "; }
+  /* Lists of categories, search results and feeds */
+  .gb-catlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  .gb-catlist li { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+  .gb-catlist h2 { font-size: 1.0625rem; margin: 0 0 .25rem; }
+  .gb-count { flex-shrink: 0; min-inline-size: 2rem; text-align: center; padding: .125rem .5rem; border-radius: 50rem; background: var(--bs-bg-3); font-size: .75rem; font-weight: 700; color: var(--bs-fg-2); }
+  .gb-results { list-style: none; padding: 0; margin: 0; counter-reset: r; }
+  .gb-results li { counter-increment: r; padding-block: 1rem; border-block-end: 1px solid var(--bs-border-color); }
+  .gb-results h2 { font-size: 1.0625rem; margin: 0 0 .25rem; }
+  .gb-results h2::before { content: counter(r) ". "; color: var(--bs-fg-3); }
+  .gb-results mark { background: light-dark(#fff1c2, #5a4a10); color: var(--bs-fg-body); padding: 0 .125rem; } /* not the link colour: orange fails AA on the dark tint */
+  .gb-feed { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  .gb-feed li { display: grid; grid-template-columns: 2.75rem 1fr; gap: .75rem; align-items: start; font-size: .875rem; }
+  .gb-feed img { inline-size: 2.75rem; block-size: 2.75rem; border: 2px solid #fff; outline: 1px solid #c9cbcc; }
+  .gb-feed time { display: block; font-size: .75rem; color: var(--bs-fg-3); }
+  .gb-date { display: grid; place-items: center; inline-size: 2.75rem; border-radius: 3px; overflow: hidden; border: 1px solid var(--bs-border-color); text-align: center; line-height: 1; background: var(--gb-card-bg); }
+  .gb-date span { inline-size: 100%; background: #b3261e; color: #fff; font-size: .625rem; font-weight: 700; text-transform: uppercase; padding: .2rem 0; }
+  .gb-date b { font-size: 1.125rem; padding: .3rem 0; color: var(--bs-heading-color); }
+  .gb-bubble { background: var(--bs-bg-1); border: 1px solid var(--bs-border-color); border-radius: 4px; padding: .625rem .875rem; position: relative; }
+  .gb-bubble::before { content: ""; position: absolute; inset: .875rem 100% auto auto; border: .375rem solid transparent; border-inline-end-color: var(--bs-border-color); }
+  /* Forms on their own page */
+  .gb-form-panel { max-inline-size: 34rem; }
+  /* A form is one even column: title, fields, rows of fields, checkboxes and actions all sit 1.25rem apart
+     (inline-edit and filter forms keep their own layout) */
+  form[data-bs-validate]:not(.gb-inline-form):has(> .form-field) { display: flex; flex-direction: column; gap: 1.25rem; }
+  form[data-bs-validate]:has(> .form-field) > :is(.gb-block-title, p) { margin-block-end: 0; }
+  form[data-bs-validate]:has(> .form-field) > .row { --bs-gutter-y: 1.25rem; }
+  form[data-bs-validate]:has(> .form-field) > .btn { align-self: flex-start; }
+  /* Actions: 44px tall targets */
+  form[data-bs-validate]:has(> .form-field) :is(.btn[type="submit"], .btn[type="submit"] ~ .btn) { min-block-size: 2.75rem; padding-inline: 1.5rem; }
+  .gb-form-panel p.gb-small { margin-block-end: 1.25rem; }
+  .gb-form-panel .form-text { margin-block: .25rem 0; }
+  .gb-steps { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; gap: .25rem; counter-reset: s; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+  .gb-steps li { counter-increment: s; flex: 1; padding: .5rem .75rem; background: var(--bs-bg-3); color: var(--bs-fg-2); }
+  .gb-steps li::before { content: counter(s) ". "; }
+  .gb-steps li:first-child { border-radius: 4px 0 0 4px; } .gb-steps li:last-child { border-radius: 0 4px 4px 0; }
+  /* Notices: info, tip, success, warning, error (icon + tint); .gb-noticebox1-4 are the original names; text stays AA on each tint */
+  :is(.gb-note, [class*="gb-noticebox"]) { display: grid; grid-template-columns: 1.5rem 1fr; gap: .75rem; padding: 1rem 1.25rem; border-radius: 4px; border: 1px solid; font-size: .875rem; margin-block-end: 1rem; }
+  :is(.gb-note, [class*="gb-noticebox"])::before { content: ""; inline-size: 1.5rem; block-size: 1.5rem; background: currentcolor; mask: var(--gb-note-icon) center/100% no-repeat; }
+  :is(.gb-note, [class*="gb-noticebox"]) > * { grid-column: 2; } /* every child beside the icon, not under it */
+  :is(.gb-note, [class*="gb-noticebox"]) > :last-child { margin-block-end: 0; }
+  :is(.gb-note-info, .gb-noticebox4) { color: light-dark(#1d5a85, #9cc9ec); background: light-dark(#e5f2f8, #10263a); border-color: light-dark(#b9d9ea, #24598a);
+    --gb-note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 11v6M12 7.5v.5'/%3E%3C/svg%3E"); }
+  .gb-note-tip { color: light-dark(#6a4a00, #f0cf7a); background: light-dark(#fdf6df, #33290c); border-color: light-dark(#ecd78f, #6b5518);
+    --gb-note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z'/%3E%3C/svg%3E"); }
+  :is(.gb-note-success, .gb-noticebox2) { color: light-dark(#24622a, #9fd8a3); background: light-dark(#e8f5e9, #13301a); border-color: light-dark(#b5dcb8, #2c6b34);
+    --gb-note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m7.5 12.5 3 3 6-6.5'/%3E%3C/svg%3E"); }
+  :is(.gb-note-warning, .gb-noticebox3) { color: light-dark(#7a3f00, #f5b26b); background: light-dark(#fdeedd, #3a230c); border-color: light-dark(#f0c08d, #7a4a18);
+    --gb-note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 22 20H2z'/%3E%3Cpath d='M12 10v4M12 17v.5'/%3E%3C/svg%3E"); }
+  :is(.gb-note-error, .gb-noticebox1) { color: light-dark(#8e1d17, #f4a19b); background: light-dark(#fbe7e6, #3a1412); border-color: light-dark(#efb3af, #7a2a25);
+    --gb-note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8.5 8.5 7 7M15.5 8.5l-7 7'/%3E%3C/svg%3E"); }
+  .gb-tiles-named { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); row-gap: 1.25rem; }
+  /* Page layout helpers, in place of inline styles */
+  .gb-tile.gb-avatar { inline-size: 4.5rem; } /* names its component: wins whatever the file order */
+  .gb-narrow { max-inline-size: 28rem; }
+  .gb-measure { max-inline-size: 60ch; }
+  .gb-square { aspect-ratio: 1; }
+  .gb-tiles a:is(:hover, :focus-visible) span { text-decoration: underline; }
+  .gb-min-7 { min-inline-size: 7rem; }
+  .gb-min-10 { min-inline-size: 10rem; }
+  /* Preset swatches (blocks page): each swatch carries its own data-gb-preset, so it shows that preset's colours */
+  .gb-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
+  .gb-preset { display: flex; align-items: center; gap: .625rem; padding: .5rem .625rem; border: 1px solid var(--bs-border-color); border-radius: 4px; background: var(--gb-card-bg); color: var(--bs-fg-body); font-size: .8125rem; text-align: start; cursor: pointer; }
+  .gb-preset:hover { border-color: var(--bs-fg-3); }
+  /* Bootstrap sets only the width of a card picture; with width/height attributes it would stretch */
+  .card-img-top, .card-img-bottom { block-size: auto; }
+  /* Tooltips follow the page: dark on light, light on dark, in the theme font */
+  .tooltip { --bs-tooltip-bg: var(--bs-fg-body); --bs-tooltip-color: var(--bs-bg-body); --bs-tooltip-font-size: .8125rem; pointer-events: none; }
+  /* Cookie banner (gb-consent.js): a bar at the foot of the screen that never blocks the page; Accept and Reject look
+     the same, so neither is the easy way out */
+  .gb-panel.gb-consent { position: fixed; inset: auto 1rem 1rem; z-index: 1080; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem;
+    max-inline-size: 60rem; margin-inline: auto; margin-block-end: 0; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 45%); }
+  .gb-consent > p { flex: 1 1 22rem; }
+  .gb-consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  /* A button that reads as a link (it opens a dialog, so it stays a button for keyboard and screen-reader users) */
+  .gb-linklike { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .gb-consent-dialog { padding: 0; border: 0; background: transparent; inline-size: min(32rem, calc(100vw - 2rem)); overflow: visible; }
+  .gb-consent-dialog .form-field { margin-block: 1rem; }
+  .gb-consent-dialog .gb-consent-actions { margin-block-start: 1.5rem; }
+  .gb-policy-dialog { inline-size: min(46rem, calc(100vw - 2rem)); }
+  .gb-policy-dialog > .gb-panel { max-block-size: calc(100dvh - 3rem); overflow: auto; }
+  /* People (team pages): avatar, name, role and one line each; the avatar lifts on hover like other pictures */
+  .gb-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .gb-people > li { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; align-items: start; }
+  .gb-people img { grid-row: span 3; inline-size: 4rem; block-size: 4rem; border-radius: 50%; box-shadow: 0 0 0 3px var(--bs-bg-body), 0 0 0 4px var(--bs-border-color); }
+  .gb-people b { color: var(--bs-heading-color); }
+  .gb-people .gb-small { margin: 0; }
+  /* A quiet line saying a page is a demo (pricing, shop): there, but never louder than the content */
+  .gb-demo-note { margin-block: .75rem 0; color: var(--bs-fg-2); font-style: italic; }
+  /* Call-to-action band: title and line on the left, the button on the right; stacked on narrow screens */
+  .gb-cta { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; align-items: center; }
+  .gb-cta > .gb-block-title { margin-block-end: .25rem; }
+  .gb-cta > p { grid-column: 1; margin: 0; }
+  .gb-cta > .btn { grid-column: 2; grid-row: 1 / span 2; }
+  @media (width < 36rem) { .gb-cta { grid-template-columns: 1fr; } .gb-cta > .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-block-start: 1rem; } }
+  /* Products: equal cards that wrap */
+  .gb-product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+  .gb-product { display: flex; flex-direction: column; margin: 0; }
+  .gb-product h2 { display: flex; align-items: center; gap: .75rem; }
+  .gb-product .btn { margin-block-start: auto; align-self: flex-start; }
+  /* App screens: phones drawn in CSS around real, readable HTML. Colours come from the theme, so presets and dark
+     mode carry through; a .gb-phone-dark phone shows the dark look whatever the page uses */
+  .gb-phones-3 { inline-size: 100%; max-inline-size: 50rem; margin-inline: auto; } /* nine screens: three rows of three, never four and a lone one */
+  .gb-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 2rem 1.5rem; justify-items: center; }
+  .gb-phone-fig { margin: 0; inline-size: min(100%, 15rem); container-type: inline-size; text-align: center; }
+  .gb-phone-fig figcaption { margin-block-start: .75rem; font-size: .8125rem; color: var(--bs-fg-2); }
+  .gb-phone { aspect-ratio: 9 / 19; padding: 3.5cqi; border-radius: 14cqi; background: #1b1c1e; box-shadow: inset 0 0 0 1px #444, 0 24px 40px -18px rgb(0 0 0 / 55%); transition: translate .3s, rotate .3s; }
+  /* Or your own app's screenshot: any 9:19 image (e.g. 1170 x 2532) fills the screen, cropped from the top if taller */
+  .gb-phone-shot { display: block; inline-size: 100%; block-size: 100%; border-radius: 11cqi; object-fit: cover; object-position: top; }
+  .gb-phone:has(> .gb-phone-shot) { position: relative; }
+  .gb-phone:has(> .gb-phone-shot)::after { content: ""; position: absolute; inset: 6.5cqi auto auto 50%; inline-size: 28cqi; block-size: 7cqi; margin-inline-start: -14cqi; border-radius: 4cqi; background: #1b1c1e; }
+  .gb-phone-fig:hover .gb-phone { translate: 0 -6px; rotate: -1.5deg; }
+  .gb-phone-screen { position: relative; display: flex; flex-direction: column; gap: 4cqi; block-size: 100%; padding: 4cqi 6cqi; overflow: hidden; border-radius: 11cqi;
+    background: var(--bs-bg-body); color: var(--bs-fg-body); font-size: 5.6cqi; line-height: 1.35; text-align: start; }
+  .gb-phone-dark .gb-phone-screen { color-scheme: dark; }
+  .gb-phone-bar { display: flex; justify-content: space-between; font-size: 4.4cqi; font-weight: 700; }
+  .gb-phone-bar::after { content: ""; position: absolute; inset: 3cqi auto auto 50%; inline-size: 28cqi; block-size: 7cqi; margin-inline-start: -14cqi; border-radius: 4cqi; background: #1b1c1e; }
+  .gb-phone-head b { font-size: 8.5cqi; color: var(--bs-heading-color); }
+  .gb-phone-sub { margin: 0; color: var(--bs-fg-2); font-size: 4.8cqi; }
+  .gb-phone-meter { block-size: 2.5cqi; border-radius: 2cqi; background: var(--bs-border-color); overflow: hidden; }
+  .gb-phone-meter i { display: block; inline-size: 60%; block-size: 100%; background: var(--gb-acc-bot, var(--bs-primary-bg)); transform-origin: left; }
+  .gb-phone-list, .gb-phone-chat, .gb-phone-settings { display: grid; gap: 2.5cqi; margin: 0; padding: 0; list-style: none; }
+  .gb-phone-list li { display: flex; gap: 3cqi; align-items: center; padding: 3cqi; border-radius: 4cqi; background: var(--bs-bg-2, color-mix(in oklab, var(--bs-fg-body) 5%, transparent)); }
+  .gb-phone-list li::before { content: ""; flex: none; inline-size: 5.5cqi; block-size: 5.5cqi; border: 1px solid var(--bs-fg-3); border-radius: 50%; }
+  .gb-phone-list li.done { color: var(--bs-fg-2); text-decoration: line-through; }
+  .gb-phone-list li.done::before { border-color: transparent; background: var(--gb-acc-bot, var(--bs-primary-bg)); }
+  .gb-phone-fab { position: absolute; inset: auto 6cqi 6cqi auto; display: grid; place-items: center; inline-size: 15cqi; block-size: 15cqi; border-radius: 50%;
+    background: var(--gb-acc-bot, var(--bs-primary-bg)); color: var(--gb-acc-fg, #fff); font-size: 9cqi; box-shadow: 0 6px 12px -4px rgb(0 0 0 / 40%); }
+  .gb-phone-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5cqi; font-size: 4.4cqi; }
+  .gb-phone-board > div { display: grid; align-content: start; gap: 2.5cqi; padding: 2.5cqi; border-radius: 3cqi; background: color-mix(in oklab, var(--bs-fg-body) 6%, transparent); }
+  .gb-phone-board span { padding: 2.5cqi; border-radius: 2cqi; background: var(--bs-bg-body); box-shadow: 0 1px 2px rgb(0 0 0 / 15%); }
+  .gb-phone-board span.hot { box-shadow: inset 2px 0 var(--gb-acc-bot, var(--bs-primary-bg)), 0 1px 2px rgb(0 0 0 / 15%); }
+  .gb-phone-chat li { max-inline-size: 80%; padding: 2.5cqi 3.5cqi; border-radius: 4cqi 4cqi 4cqi 1cqi; background: color-mix(in oklab, var(--bs-fg-body) 7%, transparent); }
+  .gb-phone-chat li b { display: block; font-size: 4.2cqi; color: var(--bs-fg-2); }
+  .gb-phone-chat li.me { justify-self: end; border-radius: 4cqi 4cqi 1cqi; background: var(--gb-acc-bot, var(--bs-primary-bg)); color: var(--gb-acc-fg, #fff); }
+  .gb-phone-input { margin-block-start: auto; padding: 3cqi 4cqi; border: 1px solid var(--bs-border-color); border-radius: 6cqi; color: var(--bs-fg-2); }
+  .gb-phone-settings li { display: flex; justify-content: space-between; align-items: center; padding-block: 2.5cqi; border-block-end: 1px solid var(--bs-border-color); }
+  .gb-phone-settings i { position: relative; inline-size: 11cqi; block-size: 6.5cqi; border-radius: 4cqi; background: var(--bs-fg-3); }
+  .gb-phone-settings i::after { content: ""; position: absolute; inset: .8cqi auto .8cqi .8cqi; aspect-ratio: 1; border-radius: 50%; background: #fff; transition: translate .2s; }
+  .gb-phone-settings i.on { background: var(--gb-acc-bot, var(--bs-primary-bg)); }
+  .gb-phone-settings i.on::after { translate: 4.5cqi 0; }
+  /* Community screens: activity feed, cards (events, groups, things to borrow), event details, a member's own page and
+     the app's tab bar */
+  .gb-phone-feed, .gb-phone-cards { display: grid; gap: 3cqi; margin: 0; padding: 0; list-style: none; }
+  .gb-phone-feed li, .gb-phone-cards li { display: flex; gap: 3cqi; align-items: center; }
+  .gb-phone-cards li { padding: 2.5cqi; border-radius: 4cqi; background: var(--bs-bg-2, color-mix(in oklab, var(--bs-fg-body) 5%, transparent)); }
+  .gb-phone-feed img, .gb-phone-me img { flex: none; inline-size: 11cqi; block-size: 11cqi; border-radius: 50%; object-fit: cover; }
+  :is(.gb-phone-feed, .gb-phone-cards) small { display: block; color: var(--bs-fg-2); font-size: 4.4cqi; }
+  .gb-phone-cards em { flex: none; margin-inline-start: auto; padding: 1cqi 2.5cqi; border-radius: 3cqi; background: var(--gb-acc-bot, var(--bs-primary-bg)); color: var(--gb-acc-fg, #fff);
+    font-size: 4cqi; font-style: normal; font-weight: 700; }
+  .gb-phone-cards img { flex: none; inline-size: 12cqi; block-size: 12cqi; border-radius: 3cqi; object-fit: cover; }
+  .gb-phone-cards em.off { background: none; color: var(--bs-fg-2); box-shadow: inset 0 0 0 1px var(--bs-border-color); }
+  .gb-phone-feed li.new::after { content: ""; flex: none; margin-inline-start: auto; inline-size: 2.5cqi; block-size: 2.5cqi; border-radius: 50%; background: var(--gb-acc-bot, var(--bs-primary-bg)); }
+  .gb-phone-pic { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 10; border-radius: 4cqi; object-fit: cover; }
+  .gb-phone-faces { display: flex; align-items: center; font-size: 4.6cqi; }
+  .gb-phone-faces img { inline-size: 9cqi; block-size: 9cqi; margin-inline-end: -2.5cqi; border: .6cqi solid var(--bs-bg-body); border-radius: 50%; object-fit: cover; }
+  .gb-phone-faces span { margin-inline-start: 5cqi; }
+  .gb-phone-btn { padding: 3cqi; border-radius: 4cqi; background: var(--gb-acc-bot, var(--bs-primary-bg)); color: var(--gb-acc-fg, #fff); font-weight: 700; text-align: center; }
+  .gb-phone-find { padding: 2.5cqi 4cqi; border: 1px solid var(--bs-border-color); border-radius: 6cqi; color: var(--bs-fg-2); }
+  .gb-phone-sign { display: grid; justify-items: center; gap: 1cqi; margin-block: 6cqi 2cqi; text-align: center; }
+  .gb-phone-sign svg { inline-size: 16cqi; block-size: 16cqi; fill: var(--bs-heading-color); }
+  .gb-phone-sign svg :last-child { fill: var(--gb-acc-bot, var(--bs-primary-bg)); }
+  .gb-phone-field { display: grid; gap: 1cqi; font-size: 4.4cqi; color: var(--bs-fg-2); }
+  .gb-phone-field span { padding: 2.5cqi 3.5cqi; border: 1px solid var(--bs-border-color); border-radius: 3cqi; background: var(--gb-card-bg, var(--bs-bg-body)); color: var(--bs-fg-body); font-size: 5cqi; }
+  .gb-phone-more { margin: 0; text-align: center; font-size: 4.6cqi; color: var(--bs-fg-2); }
+  .gb-phone-more u { color: var(--bs-link-color); }
+  .gb-phone .gb-date { flex: none; inline-size: 12cqi; border-radius: 2cqi; }
+  .gb-phone .gb-date span { font-size: 3.4cqi; padding: .8cqi 0; }
+  .gb-phone .gb-date b { font-size: 6cqi; padding: 1.2cqi 0; }
+  .gb-phone-me { display: grid; justify-items: center; gap: 1cqi; text-align: center; }
+  .gb-phone-me img { inline-size: 24cqi; block-size: 24cqi; }
+  .gb-phone-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; text-align: center; font-size: 4.4cqi; color: var(--bs-fg-2); }
+  .gb-phone-stats b { display: block; font-size: 7cqi; color: var(--bs-heading-color); }
+  .gb-phone-tabs { display: flex; justify-content: space-around; margin: auto -6cqi -4cqi; padding: 3cqi 0 6cqi; border-block-start: 1px solid var(--bs-border-color);
+    font-size: 4.2cqi; color: var(--bs-fg-2); }
+  .gb-phone-tabs b { color: var(--bs-heading-color); text-decoration: underline 0.8cqi var(--gb-acc-bot, var(--bs-primary-bg)); text-underline-offset: 1.5cqi; }
+  /* Shop item: cover beside text, formats as choosable chips (real radio buttons) */
+  .gb-shop-item { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
+  @media (width < 36rem) { .gb-shop-item { grid-template-columns: 1fr; } }
+  .gb-formats { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; padding: 0; border: 0; }
+  .gb-formats legend { inline-size: 100%; margin-block-end: .375rem; }
+  .gb-format { cursor: pointer; }
+  .gb-format input { position: absolute; opacity: 0; }
+  .gb-format span { display: grid; min-inline-size: 6.5rem; padding: .5rem .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-radius-3); transition: border-color .15s, box-shadow .15s; }
+  .gb-format b { color: var(--bs-heading-color); }
+  .gb-format:hover span { border-color: var(--bs-fg-3); }
+  .gb-format input:checked + span { border-color: var(--bs-fg-body); box-shadow: inset 0 0 0 1px var(--bs-fg-body); }
+  .gb-format input:focus-visible + span { outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary-bg)); outline-offset: 2px; }
+  /* Downloads: a thumbnail with its file link */
+  .gb-downloads { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .gb-downloads li { display: grid; gap: .5rem; justify-items: start; }
+  .gb-downloads img { block-size: 7.5rem; inline-size: auto; border-radius: 3px; box-shadow: 0 6px 14px -8px rgb(0 0 0 / 50%); }
+  /* Checklist: values, features, what's included */
+  .gb-checklist { padding-inline-start: 1.5rem; }
+  .gb-checklist li { margin-block: .5rem; }
+  .gb-checklist li::marker { content: "✓  "; color: var(--bs-success-text); font-weight: 700; }
+  /* Timeline: years down a line, each with what happened */
+  .gb-timeline { position: relative; display: grid; gap: 1.25rem; margin: 0; padding: 0 0 0 1.75rem; list-style: none; }
+  .gb-timeline::before { content: ""; position: absolute; inset: .5rem auto .5rem .4rem; inline-size: 2px; background: var(--bs-border-color); }
+  .gb-timeline li { position: relative; display: grid; gap: .125rem; }
+  .gb-timeline li::before { content: ""; position: absolute; inset: .35rem auto auto -1.6rem; inline-size: .75rem; block-size: .75rem; border-radius: 50%; background: var(--bs-primary-bg); box-shadow: 0 0 0 3px var(--bs-bg-body); }
+  .gb-timeline b { color: var(--bs-heading-color); }
+  /* Event list: a date badge beside what, where and an action */
+  .gb-events { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .gb-events > li { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem 1.25rem; align-items: center; padding-block-end: 1rem; border-block-end: 1px solid var(--bs-border-color); }
+  .gb-events > li:last-child { padding-block-end: 0; border: 0; }
+  .gb-events :is(h2, h3) { margin: 0; font-size: 1.0625rem; }
+  .gb-events p { margin: 0; }
+  @media (width < 36rem) { .gb-events > li { grid-template-columns: auto 1fr; } .gb-events .btn { grid-column: 2; justify-self: start; } }
+  /* Legal pages: a reading-width column and an "on this page" list that stays in view */
+  .gb-legal article { max-inline-size: 48rem; }
+  .gb-legal article h2 { margin-block-start: 2rem; scroll-margin-block-start: 1.5rem; }
+  /* Doubled class: a theme's .gb-panel sets position: relative at the same specificity, which stopped it floating */
+  .gb-toc.gb-toc { position: sticky; inset-block-start: 1.5rem; max-block-size: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; }
+  .gb-toc a[aria-current] { font-weight: 700; color: var(--bs-fg-body); text-decoration: none; }
+  .gb-toc li:has(> a[aria-current])::marker { color: var(--bs-link-color); }
+  .gb-toc ul { padding-inline-start: 1.1rem; }
+  .gb-toc li { margin-block: .375rem; }
+  .gb-zoom { display: block; overflow: clip; }
+  /* A bar with no theme-* class: text in the primary contrast colour (Bootstrap's white is 3.46:1 on a light primary in dark mode) */
+  .progress { --bs-progress-bar-color: var(--bs-primary-contrast); }
+  /* Prefix or suffix inside a floating field: <div class="form-floating gb-affix"><label>…</label><input class="form-control" …>
+     <span class="gb-affix-text">€</span></div>, plus gb-affix-end for a suffix. The fixed part appears once the label has
+     floated, on the line where text is typed; an icon (gb-affix-icon) shows always and moves the label over.
+     gb-ui.js sets --gb-affix-w to the part's width so the text starts clear of it */
+  .form-floating.gb-affix { --gb-affix-w: 1.25rem; --gb-affix-x: calc(var(--bs-form-floating-padding-x) + var(--bs-border-width)); }
+  .gb-affix > :is(.gb-affix-text, .gb-affix-icon) { position: absolute; z-index: 3; inset-block-start: 0; inset-inline-start: var(--gb-affix-x); color: var(--bs-fg-2); pointer-events: none; white-space: nowrap; }
+  .gb-affix > .gb-affix-text { padding-block-start: calc(var(--bs-form-floating-input-padding-t) + var(--bs-border-width)); line-height: var(--bs-form-floating-line-height); opacity: 0; transition: opacity .15s; }
+  .gb-affix:has(> .form-control:is(:focus, :not(:placeholder-shown))) > .gb-affix-text { opacity: 1; }
+  .gb-affix-end > .gb-affix-text { inset-inline: auto var(--gb-affix-x); }
+  .gb-affix > .gb-affix-icon { display: flex; align-items: center; inset-block-end: 0; }
+  .form-floating.gb-affix > .form-control { padding-inline-start: calc(var(--bs-form-floating-padding-x) + var(--gb-affix-w) + .375rem); }
+  .form-floating.gb-affix-end > .form-control { padding-inline: var(--bs-form-floating-padding-x) calc(var(--bs-form-floating-padding-x) + var(--gb-affix-w) + .375rem); }
+  .form-floating.gb-affix:has(> .gb-affix-icon) > label { padding-inline-start: calc(var(--gb-affix-x) + var(--gb-affix-w) + .375rem); }
+  /* Code samples: <pre class="gb-code"><code>…</code></pre>; gb-ui.js adds a Copy button */
+  .gb-code { position: relative; margin-block: 1rem; padding: 1rem 1.25rem; overflow-x: auto; font-size: .8125rem; line-height: 1.6; tab-size: 2;
+    background: color-mix(in oklab, var(--bs-fg-body) 6%, var(--gb-card-bg, var(--bs-bg-body))); color: var(--bs-fg-body);
+    border: 1px solid var(--bs-border-color); border-radius: 4px; }
+  .gb-code code { color: inherit; font-size: inherit; white-space: pre; }
+  .gb-code-copy { position: absolute; inset: .5rem .5rem auto auto; padding: .25rem .625rem; font-size: .75rem; line-height: 1.4; cursor: pointer;
+    background: var(--gb-card-bg, var(--bs-bg-body)); color: var(--bs-fg-body); border: 1px solid var(--bs-border-color); border-radius: 4px; }
+  .gb-code-copy:hover { border-color: var(--bs-fg-3); }
+  /* Components page: each element live on the page background, then its code */
+  .gb-comp { margin-block-end: 2.5rem; scroll-margin-block-start: 1.5rem; }
+  .gb-comp > h2 { font-size: 1.25rem; margin-block-end: .25rem; }
+  .gb-comp-part { margin-block: 3rem 1.5rem; padding-block-start: 1.5rem; border-block-start: 2px solid var(--bs-border-color); scroll-margin-block-start: 1.5rem; }
+  .gb-example { padding: 1.5rem; background: var(--bs-bg-body); border: 1px solid var(--bs-border-color); border-radius: 4px; }
+  .gb-example > :is(button, a, .badge, .chip, .avatar, .avatar-stack, .btn-group, .spinner-border, .spinner-grow) { margin: .25rem .375rem .25rem 0; vertical-align: middle; }
+  .gb-example > .form-field + .form-field { margin-block-start: .75rem; }
+  .gb-example .card { max-inline-size: 20rem; }
+  .gb-motion { margin-block-start: 1rem; padding: 1rem 1.25rem; border: 1px dashed var(--bs-border-color); border-radius: 4px; }
+  .gb-motion .gb-code { margin-block-end: 0; }
+  .gb-motion-demo { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; }
+  .gb-motion-demo > .card { inline-size: min(100%, 16rem); }
+  .gb-motion-demo img { block-size: auto; }
+  @media (prefers-reduced-motion: reduce) { .gb-replay { display: none; } }
+  .gb-example + .gb-code { margin-block-start: -1px; border-start-start-radius: 0; border-start-end-radius: 0; }
+  /* Guide steps: where you are, what to do, what you should see */
+  .gb-step { padding-block: 1.75rem; border-block-start: 1px solid var(--bs-border-color); scroll-margin-block-start: 1.5rem; }
+  .gb-step-pos { margin: 0 0 .25rem; font-size: .8125rem; font-weight: 700; color: var(--bs-fg-2); }
+  .gb-legal article .gb-step h2 { margin-block-start: 0; }
+  .gb-step-check { margin: 1rem 0 0; padding: .625rem .875rem; font-size: .875rem; border-inline-start: 3px solid var(--bs-success-bg, #198754);
+    background: color-mix(in oklab, var(--bs-success-bg, #198754) 8%, transparent); }
+  /* Brand page: the logo on a light and a dark page (light-dark() colours follow each tile's own scheme), the mark
+     at several sizes, and do/don't rules */
+  .gb-brand-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .gb-brand-tile { display: grid; place-items: center; gap: 1rem; margin: 0; padding: 2.5rem 1.5rem 1rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-radius-3); background: var(--bs-bg-body); color: var(--bs-fg-2); }
+  .gb-brand-tile[data-tone="light"] { color-scheme: light; }
+  .gb-brand-tile[data-tone="dark"] { color-scheme: dark; }
+  .gb-brand-tile svg { max-inline-size: 100%; block-size: auto; }
+  .gb-brand-tile .gb-brand svg, .gb-brand-sizes svg { display: block; fill: var(--bs-heading-color); }
+  .gb-brand-tile figcaption { font-size: .8125rem; }
+  .gb-brand-sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 2rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+  .gb-brand-sizes li { display: grid; justify-items: center; gap: .5rem; font-size: .8125rem; color: var(--bs-fg-2); }
+  .gb-brand-sizes img { border-radius: 22%; box-shadow: 0 0 0 1px var(--bs-border-color); }
+  .gb-brand-rules { padding-inline-start: 1.25rem; }
+  .gb-brand-rules li::marker { content: "✓  "; color: var(--bs-success-text); }
+  .gb-brand-rules[data-tone="no"] li::marker { content: "✕  "; color: var(--bs-danger-text); }
+  /* Brand page stationery: paper is always paper (light), sized by real proportions; text scales with each piece */
+  .gb-stationery { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; align-items: start; }
+  .gb-cards { display: grid; gap: 1.5rem; }
+  .gb-paper { margin: 0; container-type: inline-size; }
+  .gb-paper figcaption { margin-block-start: .5rem; font-size: .8125rem; color: var(--bs-fg-2); }
+  .gb-bizcard, .gb-letter, .gb-flyer { overflow: hidden; color-scheme: light; background: #fff; color: #333; border-radius: 4px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 12px 24px -12px rgb(0 0 0 / 35%); transition: translate .25s, rotate .25s, box-shadow .25s; }
+  .gb-paper:hover > div { translate: 0 -4px; rotate: -1deg; box-shadow: 0 2px 4px rgb(0 0 0 / 12%), 0 20px 32px -14px rgb(0 0 0 / 45%); }
+  .gb-bizcard { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 85 / 55; padding: 8cqi; font-size: 5.2cqi; line-height: 1.4; }
+  .gb-bizcard p { margin: 0; }
+  .gb-bizcard-front { justify-content: center; align-items: center; background: var(--gb-dark, #2a2b29); }
+  .gb-bizcard-front .gb-brand svg { inline-size: 62cqi; block-size: auto; fill: #fff; }
+  .gb-bizcard-front .gb-brand .gb-brand-hill, .gb-flyer .gb-brand .gb-brand-hill { fill: var(--gb-dark, #2a2b29); }
+  :is(.gb-bizcard-front, .gb-flyer) .gb-brand .gb-brand-mark2 { fill: color-mix(in oklab, var(--gb-acc-bot), white 45%); }
+  .gb-bizcard-mark { position: absolute; inset: auto 8cqi 8cqi auto; }
+  .gb-bizcard-mark svg { inline-size: 12cqi; block-size: 12cqi; }
+  .gb-bizcard b, .gb-letter b { color: #111; }
+  .gb-letter { aspect-ratio: 210 / 297; padding: 10cqi 10cqi 8cqi; font-size: 3.4cqi; line-height: 1.5; display: flex; flex-direction: column; }
+  .gb-letter .gb-brand svg { inline-size: 40cqi; block-size: auto; fill: #222; margin-block-end: 6cqi; }
+  .gb-letter p { margin: 0 0 1em; }
+  .gb-letter-meta { color: #666; }
+  .gb-letter p.gb-letter-foot { margin-block: auto 0; padding-block-start: 3cqi; border-block-start: 2px solid var(--gb-acc-bot); color: #666; font-size: 2.8cqi; }
+  .gb-flyer { aspect-ratio: 148 / 210; display: grid; grid-template-rows: 48% 1fr; background: var(--gb-dark, #2a2b29); color: #eee; }
+  .gb-flyer img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .gb-flyer > div { display: flex; flex-direction: column; gap: 2.5cqi; padding: 7cqi; font-size: 4.2cqi; line-height: 1.4; }
+  .gb-flyer h3 { margin: 0; color: #fff; font-size: 11cqi; line-height: 1.05; }
+  .gb-flyer p { margin: 0; }
+  .gb-flyer-when { color: color-mix(in oklab, var(--gb-acc-bot), white 55%); font-weight: 700; }
+  .gb-flyer .gb-brand { margin-block-start: auto; }
+  .gb-flyer .gb-brand svg { inline-size: 34cqi; block-size: auto; fill: #fff; }
+  .gb-brand-word { display: block; inline-size: min(100%, 40rem); block-size: auto; margin-block-end: .75rem; fill: var(--bs-heading-color); }
+  .gb-preset[aria-pressed="true"] { border-color: var(--bs-fg-body); box-shadow: inset 0 0 0 1px var(--bs-fg-body); font-weight: 700; }
+  .gb-preset:focus-visible { outline: 2px solid var(--bs-primary-focus-ring); outline-offset: 2px; }
+  .gb-preset-chips { display: grid; grid-template-columns: repeat(2, .875rem); gap: 2px; flex: none; }
+  .gb-preset-chips > i { block-size: .875rem; border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%); }
+  .gb-preset-chips > i:nth-child(1) { background: var(--gb-band); }
+  .gb-preset-chips > i:nth-child(2) { background: var(--gb-pill-bot); }
+  .gb-preset-chips > i:nth-child(3) { background: var(--gb-acc-bot); }
+  .gb-preset-chips > i:nth-child(4) { background: light-dark(var(--gb-link), var(--gb-link-dk)); }
+}
+
+/* Motion: short and purposeful, and only for people who have not asked their system for less */
+@layer components {
+  @keyframes gb-rise { from { opacity: 0; translate: 0 .75rem; scale: .98; } }
+  /* Uses transform, so a card's own hover lift (translate) still works after it has appeared */
+  /* Rise only, no fade: a block resting half-way in at the bottom edge of the screen keeps its full text contrast */
+  @keyframes gb-reveal { from { transform: translateY(1.25rem); } }
+  @keyframes gb-grow { from { scale: 0 1; } }
+  @keyframes gb-slide-in { from { opacity: 0; translate: 2rem 0; } }
+  @keyframes gb-pop { 40% { scale: 1.15; rotate: -8deg; } }
+  @keyframes gb-shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+  @keyframes gb-spin { to { rotate: 1turn; } }
+  @keyframes gb-pulse { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--bs-success-bg) 60%, transparent); } to { box-shadow: 0 0 0 .5rem transparent; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .gb-timeline::before { transform-origin: top; animation: gb-draw-y linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+      .gb-timeline li::before { animation: gb-pop linear both; animation-timeline: view(); animation-range: entry 20% entry 80%; }
+    }
+  }
+  @keyframes gb-draw-y { from { scale: 1 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .gb-phone-fig { animation: gb-rise .7s calc(var(--gb-enter) + .1s) ease-out both; }
+    .gb-phone-fig:nth-child(2) { animation-delay: calc(var(--gb-enter) + .25s); }
+    .gb-phone-fig:nth-child(3) { animation-delay: calc(var(--gb-enter) + .4s); }
+    .gb-phone-fig:nth-child(4) { animation-delay: calc(var(--gb-enter) + .55s); }
+    .gb-phone-meter i { animation: gb-grow-x 1.2s calc(var(--gb-enter) + .8s) ease-out both; }
+    .gb-phone-chat li { animation: gb-arrive .4s ease-out both; }
+    .gb-phone-chat li:nth-child(1) { animation-delay: calc(var(--gb-enter) + 1s); }
+    .gb-phone-chat li:nth-child(2) { animation-delay: calc(var(--gb-enter) + 1.6s); }
+    .gb-phone-chat li:nth-child(3) { animation-delay: calc(var(--gb-enter) + 2.2s); }
+    .gb-phone-chat li:nth-child(4) { animation-delay: calc(var(--gb-enter) + 2.8s); }
+    .gb-phone-fab { animation: gb-arrive .5s calc(var(--gb-enter) + 1.4s) cubic-bezier(.3, 1.6, .5, 1) both; }
+  }
+  @keyframes gb-grow-x { from { scale: 0 1; } }
+  @keyframes gb-arrive { from { opacity: 0; scale: .6; } }
+  @keyframes gb-splash-out { to { opacity: 0; visibility: hidden; } }
+  /* Page-load spinner: a veil in the page colour with a spinner, gone after about a third of a second by itself
+     (pure CSS, so a page never stays hidden if a script fails); entrance animations wait --gb-enter for it */
+  :root { --gb-enter: .45s; }
+  @media screen {
+    html::before { content: ""; position: fixed; inset: 0; z-index: 2000; background: var(--bs-bg-body); pointer-events: none; animation: gb-splash-out .2s .3s ease-out both; }
+    html::after { content: ""; position: fixed; inset-block-start: 50%; inset-inline-start: 50%; z-index: 2001; inline-size: 2.5rem; block-size: 2.5rem; margin: -1.25rem 0 0 -1.25rem;
+      border: 3px solid color-mix(in oklab, var(--bs-primary-bg) 22%, transparent); border-block-start-color: var(--bs-primary-bg); border-radius: 50%; pointer-events: none;
+      animation: gb-spin .7s linear infinite, gb-splash-out .15s .3s ease-out both; }
+  }
+  @media (prefers-reduced-motion: reduce) { html::after { animation: gb-splash-out .15s .3s both; } }
+  /* Hero loops fill their slot like the picture they replace; paused, the button shows play */
+  video[data-gb-loop] { display: block; inline-size: 100%; block-size: auto; object-fit: cover; }
+  .gb-loops svg { inline-size: .875rem; block-size: .875rem; fill: currentcolor; }
+  .gb-loops[aria-pressed="true"] .gb-i-pause, .gb-loops:not([aria-pressed="true"]) .gb-i-play { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Pages fade into each other where the browser supports cross-page view transitions */
+    @view-transition { navigation: auto; }
+    :where(a, .btn, .nav-link, .page-link, .gb-utility-link, .gb-modes button, .form-control, .form-select) {
+      transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, text-decoration-color .15s; }
+    /* Buttons lift on hover and press in when clicked */
+    .btn:not(:disabled) { transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, translate .15s, scale .1s; }
+    .btn:not(:disabled):hover { translate: 0 -1px; }
+    .btn:not(:disabled):active { translate: none; scale: .97; }
+    /* Pictures in links grow a little under the pointer; a clipped frame keeps wide ones in place */
+    a > :is(.gb-tile, .gb-cover, .gb-figure) { transition: scale .35s ease, translate .35s ease, rotate .35s ease, box-shadow .35s ease; }
+    a:hover > :is(.gb-tile, .gb-figure) { scale: 1.04; }
+    a:has(> .gb-figure) { display: block; overflow: clip; }
+    /* Icons wake up: badges pop when their row is hovered, the mode icons turn */
+    .gb-leaf { transition: scale .2s; }
+    :is(li, .gb-hero-point):hover > .gb-leaf { animation: gb-pop .45s ease-out; }
+    .gb-modes svg { transition: rotate .3s, scale .2s; }
+    .gb-modes button:hover svg { rotate: 20deg; scale: 1.12; }
+    /* Opt-in motion, usable on any component (Components page shows each one):
+       gb-rise lifts in once; gb-stagger lifts its children in one after another; gb-zoom grows a picture under the pointer;
+       gb-pulse rings a live status; gb-grow-x grows a bar from its start. Bootstrap adds hover-lift, animation-pop, animation-shake */
+    .gb-rise { animation: gb-rise .5s ease-out both; }
+    .gb-stagger > * { animation: gb-rise .45s ease-out both; }
+    .gb-stagger > :nth-child(2) { animation-delay: .07s; } .gb-stagger > :nth-child(3) { animation-delay: .14s; }
+    .gb-stagger > :nth-child(4) { animation-delay: .21s; } .gb-stagger > :nth-child(5) { animation-delay: .28s; }
+    .gb-stagger > :nth-child(n + 6) { animation-delay: .35s; }
+    .gb-zoom img { transition: scale .4s ease; }
+    .gb-zoom:is(:hover, :focus-visible) img { scale: 1.06; }
+    .gb-pulse { animation: gb-pulse 1.8s ease-out infinite; }
+    .gb-grow-x { transform-origin: 0 50%; animation: gb-grow-x 1s ease-out both; }
+    /* Tiles (member photos) lift a little under the pointer, linked or not */
+    .gb-tiles > li > .gb-tile { transition: translate .25s ease, box-shadow .25s ease; }
+    .gb-tiles > li:hover > .gb-tile { translate: 0 -3px; }
+    /* Ticks pop as they are checked; close buttons turn as the pointer reaches them */
+    :is(.check, .radio):checked { animation: animation-pop .3s cubic-bezier(.34, 1.56, .64, 1); }
+    .btn-close { transition: rotate .2s ease, opacity .15s; }
+    .btn-close:hover { rotate: 90deg; }
+    /* A field that has just turned invalid gives a short shake, next to its message */
+    [data-bs-validate] :user-invalid { animation: gb-shake .3s ease-in-out; }
+    .gb-login-dialog[open] > .gb-panel, .gb-consent-dialog[open] > .gb-panel, .gb-toast { animation: gb-rise .2s ease-out; }
+    .gb-consent { animation: gb-rise .4s calc(var(--gb-enter) + .4s) ease-out both; }
+    /* Arrival: blocks already on screen when a page opens rise in one after another (gb-ui.js marks them and sets --gb-i);
+       doubled class so it beats the scroll reveal, whose effect those blocks would otherwise finish before anyone sees it */
+    .gb-in.gb-in { animation: gb-rise .55s calc(var(--gb-enter) + var(--gb-i, 0) * 70ms) cubic-bezier(.2, .7, .3, 1) both; }
+    /* Each slide's text rises in, line by line, when the slide becomes active */
+    .carousel-item.active :is(.gb-hero-text, .gb-slide-text) > * { animation: gb-rise .5s var(--gb-enter) ease-out both; }
+    .carousel-item.active :is(.gb-hero-text, .gb-slide-text) > :nth-child(2) { animation-delay: calc(var(--gb-enter) + .08s); }
+    .carousel-item.active :is(.gb-hero-text, .gb-slide-text) > :nth-child(3) { animation-delay: calc(var(--gb-enter) + .16s); }
+    .carousel-item.active :is(.gb-hero-text, .gb-slide-text) > :nth-child(n + 4) { animation-delay: calc(var(--gb-enter) + .24s); }
+    .carousel-item.active > :is(img, video, .gb-frame) { animation: gb-slide-in .7s calc(var(--gb-enter) + .1s) ease-out both; }
+    /* Accordion panels grow open where the browser can animate to an automatic height */
+    @supports (interpolate-size: allow-keywords) {
+      .accordion { interpolate-size: allow-keywords; }
+      .accordion-item::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
+      .accordion-item[open]::details-content { block-size: auto; }
+    }
+    /* Blocks rise into place as they scroll into view, where scroll-driven animations exist; elsewhere they simply show */
+    @supports (animation-timeline: view()) {
+      @media screen {
+        :is(main .gb-panel, main .gb-section-title, main figure, .gb-feature-grid > li, .gb-features li, .gb-postlist > li, .gb-catlist > li, .gb-feed > li, .gb-tiles > li,
+          .gb-shelf > li, .gb-praise li, .gb-people > li, .gb-events > li, .gb-checklist > li, .gb-product-grid > *, .gb-downloads > li, .gb-stationery > *,
+          .gb-ion-posts > li, main tbody tr, main .gb-example):not(dialog *) {
+          animation: gb-reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+        /* Items side by side arrive one after another */
+        :is(.gb-feature-grid, .gb-postlist, .gb-tiles, .gb-shelf, .gb-praise ul, .gb-people, .gb-events, .gb-checklist, .gb-product-grid, .gb-downloads, .gb-stationery, .gb-ion-posts) > :nth-child(3n + 2) { animation-range: entry 4% cover 22%; }
+        :is(.gb-feature-grid, .gb-postlist, .gb-tiles, .gb-shelf, .gb-praise ul, .gb-people, .gb-events, .gb-checklist, .gb-product-grid, .gb-downloads, .gb-stationery, .gb-ion-posts) > :nth-child(3n + 3) { animation-range: entry 8% cover 24%; }
+      }
+    }
+    /* A thin bar along the top fills as the page is read */
+    @supports (animation-timeline: scroll()) {
+      @media screen {
+        body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1040; block-size: 3px; background: var(--bs-primary-bg); transform-origin: 0 50%; pointer-events: none;
+          animation: gb-grow linear both; animation-timeline: scroll(root); }
+      }
+    }
+  }
+}
